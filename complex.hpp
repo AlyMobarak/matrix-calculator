@@ -1,4 +1,5 @@
 // Complex class prototype.
+#pragma once
 #include <string>
 
 using namespace std;
@@ -10,7 +11,7 @@ class Complex {
     Complex();
     Complex(const float &r, const float &i);
     Complex(const string &input);
-    string getStringRepresentation();
+    string getStringRepresentation() const;
 
     Complex operator+(const Complex &other) const;
     Complex operator-(const Complex &other) const;
@@ -19,4 +20,8 @@ class Complex {
     Complex operator/(const Complex &other) const;
     Complex operator/(const float &n) const;
     Complex conjugate() const;
+    float magnitude() const;
+
+    float getReal() const;
+    float getImg() const;
 };
