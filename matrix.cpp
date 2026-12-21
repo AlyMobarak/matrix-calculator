@@ -26,47 +26,36 @@ Matrix::Matrix(const string &input) {
 
     int col = 0, row = 0;
     string curr = "";
-    while (input[i] != ']') {
-        cout << i;
-        cout << " Reading: " << input[i] << endl;
-        if (input[i] == ' ') {
+    for (; i < input.length(); i++) {
+        if (col >= 100 || row >= 100)
+            return;
+
+        if (input[i] != ' ' && input[i] != ';' && input[i] != ']') {
+            curr += input[i];
+        } else {
             if (!validateComplex(curr))
                 return;
             matrix[row][col] = Complex(curr);
-            col++;
-            curr = "";
-            i++;
-            continue;
-        }
 
-        if (input[i] == ';') {
-            if (col + 1 != cols && cols != -1)
-                return;
-            else {
-                if (!validateComplex(curr))
+            if (input[i] == ' ') {
+                col++;
+            } else {
+                if (col + 1 != cols && cols != -1)
                     return;
-                matrix[row][col] = Complex(curr);
                 cols = col + 1;
                 col = 0;
-                row++;
-                curr = "";
-                i++;
-                continue;
+                if (input[i] == ';')
+                    row++;
             }
+            curr = "";
         }
-
-        curr += input[i];
-        i++;
     }
-
-    if (!validateComplex(curr))
-        return;
-    matrix[row][col] = Complex(curr);
     rows = row + 1;
 }
 
 string Matrix::getStringRepresentation() const {
-    cout << rows << cols << endl;
+    if (!isValid())
+        return "ERROR";
     string result = "[";
     for (int r = 0; r < rows; r++) {
         for (int c = 0; c < cols; c++) {
