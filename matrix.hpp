@@ -1,4 +1,5 @@
 // Matrix class prototype.
+#include "complex.hpp"
 #include <string>
 
 using namespace std;
@@ -8,6 +9,20 @@ class Matrix {
     float matrix[100][100];
 
   public:
-    void populateFromString(string input);
-    string getStringRepresentation();
+    Matrix();
+    Matrix(const string &input);
+    string getStringRepresentation() const;
+    bool isValid() const;
+
+    Matrix operator+(const Matrix &other) const;
+    Matrix operator-(const Matrix &other) const;
+    Matrix operator*(const Matrix &other) const;
+    Matrix operator*(const float &n) const;
+    Matrix operator/(const Matrix &other) const;
+    Matrix operator/(const float &n) const;
+    Matrix operator^(const int &n) const;
+
+    Matrix transpose() const;
+    Matrix getInverse() const;
+    Complex getDeterminant() const;
 };
