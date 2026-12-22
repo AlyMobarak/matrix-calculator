@@ -70,7 +70,9 @@ string Matrix::getStringRepresentation() const {
     return result;
 }
 
-bool Matrix::isValid() const { return cols >= 0 && rows >= 0; }
+bool Matrix::isValid() const {
+    return cols >= 0 && rows >= 0 && cols <= 100 && rows <= 100;
+}
 int Matrix::getRows() const { return rows; }
 int Matrix::getCols() const { return cols; }
 Complex Matrix::get(int i, int j) const { return matrix[i][j]; }
