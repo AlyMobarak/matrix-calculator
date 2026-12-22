@@ -20,7 +20,7 @@ Matrix::Matrix(const string &input) {
     cols = -1;
     int i = 0;
 
-    if (input[i] != '[')
+    if (input.length() == 0 || input[i] != '[')
         return;
     i++;
 
