@@ -77,8 +77,10 @@ Complex Matrix::get(int i, int j) const { return matrix[i][j]; }
 void Matrix::set(int i, int j, const Complex &element) {
     matrix[i][j] = element;
 }
+
 Matrix Matrix::operator*(const Matrix &other) const {
-    // 1. التأكد إن المصفوفتين صالحين وإن عدد أعمدة الأولى = عدد صفوف التانية
+    // check that both matrix are valid and columns of first equal columns of
+    // second
     if (!isValid() || !other.isValid() || cols != other.rows) {
         return Matrix(); // rows = -1, cols = -1 -> prints "ERROR"
     }
@@ -94,14 +96,15 @@ Matrix Matrix::operator*(const Matrix &other) const {
     }
     return result;
 }
+
 Matrix Matrix::operator^(const int &n) const {
-    // 1. التأكد إن المصفوفة صالحة ومربعة وإن الأس عدد صحيح موجب (>= 1)
+    // check matrix is valid and is square and power is positive
     if (!isValid() || rows != cols || n <= 0) {
         return Matrix(); // prints "ERROR"
     }
-    // 2. نبدأ بنسخة من المصفوفة (حالة n = 1 ترجعها مباشرة)
+    // copy the matrix
     Matrix result = *this;
-    // 3. نضرب الناتج في المصفوفة الأصلية (n - 1) مرة باستخدام operator*
+    // multiply matrix n times by itself
     for (int i = 1; i < n; i++) {
         result = result * (*this);
     }
