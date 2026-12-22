@@ -3,8 +3,6 @@
 #include "complex.hpp"
 #include <iostream>
 
-bool validateComplex(const string &input) { return true; }
-
 Matrix::Matrix() {
     rows = -1;
     cols = -1;
@@ -33,9 +31,10 @@ Matrix::Matrix(const string &input) {
         if (input[i] != ' ' && input[i] != ';' && input[i] != ']') {
             curr += input[i];
         } else {
-            if (!validateComplex(curr))
+            Complex element(curr);
+            if (element.magnitude() < 1e-6)
                 return;
-            matrix[row][col] = Complex(curr);
+            matrix[row][col] = element;
 
             if (input[i] == ' ') {
                 col++;
