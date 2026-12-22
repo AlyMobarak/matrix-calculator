@@ -79,7 +79,7 @@ void Matrix::set(int i, int j, const Complex &element) {
 }
 
 Matrix Matrix::operator*(const Matrix &other) const {
-    // check that both matrix are valid and columns of first equal columns of
+    // check that both matrix are valid and columns of first equal rows of
     // second
     if (!isValid() || !other.isValid() || cols != other.rows) {
         return Matrix(); // rows = -1, cols = -1 -> prints "ERROR"
