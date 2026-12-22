@@ -77,3 +77,33 @@ Complex Matrix::get(int i, int j) const { return matrix[i][j]; }
 void Matrix::set(int i, int j, const Complex &element) {
     matrix[i][j] = element;
 }
+Matrix Matrix::operator*(const Matrix &other) const {
+    // 1. التأكد إن المصفوفتين صالحين وإن عدد أعمدة الأولى = عدد صفوف التانية
+    if (!isValid() || !other.isValid() || cols != other.rows) {
+        return Matrix(); // rows = -1, cols = -1 -> prints "ERROR"
+    }
+    Matrix result(rows, other.cols);
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < other.cols; j++) {
+            Complex sum(0.0f, 0.0f);
+            for (int k = 0; k < cols; k++) {
+                sum = sum + (matrix[i][k] * other.matrix[k][j]);
+            }
+            result.matrix[i][j] = sum;
+        }
+    }
+    return result;
+}
+Matrix Matrix::operator^(const int &n) const {
+    // 1. التأكد إن المصفوفة صالحة ومربعة وإن الأس عدد صحيح موجب (>= 1)
+    if (!isValid() || rows != cols || n <= 0) {
+        return Matrix(); // prints "ERROR"
+    }
+    // 2. نبدأ بنسخة من المصفوفة (حالة n = 1 ترجعها مباشرة)
+    Matrix result = *this;
+    // 3. نضرب الناتج في المصفوفة الأصلية (n - 1) مرة باستخدام operator*
+    for (int i = 1; i < n; i++) {
+        result = result * (*this);
+    }
+    return result;
+}
