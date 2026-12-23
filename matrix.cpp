@@ -19,7 +19,7 @@ Matrix::Matrix(const string &input) {
     int i = 0;
 
     if (input.length() == 0 || input[i] != '[')
-        return;
+        return; // return with negative rows & cols (invalid input)
     i++;
 
     int col = 0, row = 0;
@@ -32,15 +32,15 @@ Matrix::Matrix(const string &input) {
             curr += input[i];
         } else {
             Complex element(curr);
-            if (element.magnitude() < 1e-6)
-                return;
+            if (element.magnitude() < 0)
+                return; // return with negative rows (invalid input)
             matrix[row][col] = element;
 
             if (input[i] == ' ') {
                 col++;
             } else {
                 if (col + 1 != cols && cols != -1)
-                    return;
+                    return; // return with negative rows (invalid input)
                 cols = col + 1;
                 col = 0;
                 if (input[i] == ';')
