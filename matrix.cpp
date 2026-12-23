@@ -20,7 +20,7 @@ Matrix::Matrix(int r, int c) {
 Matrix::Matrix(const string &input) {
     rows = -1;
     cols = -1;
-    int i = 0;
+    string::size_type i = 0;
 
     if (input.length() == 0 || input[i] != '[')
         return; // return with negative rows & cols (invalid input)
