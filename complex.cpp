@@ -42,6 +42,8 @@ Complex::Complex(const string &input) {
 }
 
 string Complex::getStringRepresentation() const {
+    if (mag < 0)
+        return "ERROR";
     ostringstream oss;
     oss << real;
     if (img >= 0) {
