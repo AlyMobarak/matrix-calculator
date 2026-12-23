@@ -1,5 +1,6 @@
 #include "matrix.hpp"
 #include <iostream>
+#include <limits>
 
 Matrix getMatrixFromUser() {
     string in;
