@@ -1,8 +1,8 @@
 // Tests for Hassan's functions: transpose(), getInverse(), operator/
 //
 // Build & run (from the project root):
-//   g++ -std=c++17 tests/test_hassan.cpp matrix.cpp complex.cpp "hassan's.cpp" "-Wl,--stack,268435456" -o test_hassan
-//   ./test_hassan
+//   g++ -std=c++17 tests/test_matrix_operations_follow_up.cpp matrix.cpp complex.cpp matrix_operations_follow_up.cpp "-Wl,--stack,268435456" -o test_matrix_operations_follow_up
+//   ./test_matrix_operations_follow_up
 //
 // Why the --stack flag? Every Matrix holds a 100x100 array (~120 KB), and
 // this file creates many matrices inside one function, which overflows the
