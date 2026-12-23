@@ -14,9 +14,7 @@ using namespace std;
 int main() {
     Matrix a = getMatrixFromUser();
 
-    bool valid;
     do {
-        valid = true;
         char op;
         if (!(cin >> op))
             break;
@@ -45,7 +43,8 @@ int main() {
         } else if (op == 'I') {
             cout << a.getInverse().getStringRepresentation() << endl;
         } else {
-            valid = false;
+            continue;
         }
-    } while (!valid);
+        break;
+    } while (true);
 }
