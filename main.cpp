@@ -18,7 +18,8 @@ int main() {
     do {
         valid = true;
         char op;
-        cin >> op;
+        if (!(cin >> op))
+            break;
         cin.ignore(numeric_limits<streamsize>::max(),
                    '\n'); // Copilot: Ignore the trailing new line
         if (op == '+') {
