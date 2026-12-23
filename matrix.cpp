@@ -20,40 +20,47 @@ Matrix::Matrix(int r, int c) {
 Matrix::Matrix(const string &input) {
     rows = -1;
     cols = -1;
-    string::size_type i = 0;
 
-    if (input.length() == 0 || input[i] != '[')
+    string::size_type i = input.find_first_not_of(" \t\r\n");
+    string::size_type end = input.find_last_not_of(" \t\r\n");
+
+    if (i == string::npos || input[i] != '[' || input[end] != ']')
         return; // return with negative rows & cols (invalid input)
+
     i++;
 
     int col = 0, row = 0;
     string curr = "";
-    for (; i < input.length(); i++) {
-        if (col >= 100 || row >= 100)
-            return;
+    for (; i <= end; i++) {
+        if (input[i] == '[' || (input[i] == ']' && i != end))
+            return; // return with negative rows (double brackets)
 
-        if (input[i] != ' ' && input[i] != ';' && input[i] != ']') {
+        if (input[i] != ' ' && input[i] != '\t' && input[i] != ';' &&
+            input[i] != ']') {
             curr += input[i];
         } else {
-            Complex element(curr);
-            if (element.magnitude() < 0)
-                return; // return with negative rows (invalid input)
-            matrix[row][col] = element;
+            if (!curr.empty()) {
+                if (col >= 100 || row >= 100)
+                    return;
 
-            if (input[i] == ' ') {
-                col++;
-            } else {
-                if (col + 1 != cols && cols != -1)
+                Complex element(curr);
+                if (element.magnitude() < 0)
                     return; // return with negative rows (invalid input)
-                cols = col + 1;
-                col = 0;
-                if (input[i] == ';')
-                    row++;
+                matrix[row][col] = element;
+                col++; // increment columns after storing
+                curr = "";
             }
-            curr = "";
+
+            if (input[i] == ';' || input[i] == ']') {
+                if (col == 0 || (col != cols && cols != -1))
+                    return; // return with negative rows (invalid input)
+                cols = col;
+                col = 0;
+                row++;
+            }
         }
     }
-    rows = row + 1;
+    rows = row;
 }
 
 string Matrix::getStringRepresentation() const {
