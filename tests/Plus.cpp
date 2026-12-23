@@ -1,5 +1,6 @@
+#include "matrix.hpp"
+#include "complex.hpp"
 #include<iostream>
-#include<Matrix.hpp>
 
 Matrix Matrix::operator+(const Matrix &other) const {
 
