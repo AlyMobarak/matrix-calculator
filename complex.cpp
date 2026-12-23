@@ -3,18 +3,14 @@
 #include <sstream>
 using namespace std;
 
-float Complex::rcos() const {
-    return (mag == 0) ? 0 : real / mag;
-}
+float Complex::rcos() const { return (mag == 0) ? 0 : real / mag; }
 
-float Complex::rsin() const {
-    return (mag == 0) ? 0 : img / mag;
-}
+float Complex::rsin() const { return (mag == 0) ? 0 : img / mag; }
 
 Complex::Complex() {
     real = 0;
     img = 0;
-    mag = 0;
+    mag = -1;
 }
 
 Complex::Complex(const float &r, const float &i) {
@@ -57,7 +53,7 @@ string Complex::getStringRepresentation() const {
 }
 
 string Complex::getStringRepresentation() {
-    return static_cast<const Complex*>(this)->getStringRepresentation();
+    return static_cast<const Complex *>(this)->getStringRepresentation();
 }
 
 Complex Complex::operator+(const Complex &other) const {
@@ -86,18 +82,10 @@ Complex Complex::operator/(const float &n) const {
     return Complex(real / n, img / n);
 }
 
-Complex Complex::conjugate() const {
-    return Complex(real, -1 * img);
-}
+Complex Complex::conjugate() const { return Complex(real, -1 * img); }
 
-float Complex::magnitude() const {
-    return mag;
-}
+float Complex::magnitude() const { return mag; }
 
-float Complex::getReal() const {
-    return real;
-}
+float Complex::getReal() const { return real; }
 
-float Complex::getImg() const {
-    return img;
-}
+float Complex::getImg() const { return img; }
