@@ -1,4 +1,4 @@
-#include "matrix.hpp"
+#include "../matrix.hpp"
 #include <cmath>
 #include <iostream>
 
@@ -25,12 +25,16 @@ bool matricesEqual(const Matrix &a, const Matrix &b) {
 int main() {
     // Test 1: Example 2 (Power): [1 -2.5;4 5.2] ^ 2 = [-9 -15.5;24.8 17.04]
     Matrix m1(2, 2);
-    m1.set(0, 0, Complex(1, 0));    m1.set(0, 1, Complex(-2.5, 0));
-    m1.set(1, 0, Complex(4, 0));    m1.set(1, 1, Complex(5.2, 0));
+    m1.set(0, 0, Complex(1, 0));
+    m1.set(0, 1, Complex(-2.5, 0));
+    m1.set(1, 0, Complex(4, 0));
+    m1.set(1, 1, Complex(5.2, 0));
 
     Matrix expected1(2, 2);
-    expected1.set(0, 0, Complex(-9, 0));    expected1.set(0, 1, Complex(-15.5, 0));
-    expected1.set(1, 0, Complex(24.8, 0));  expected1.set(1, 1, Complex(17.04, 0));
+    expected1.set(0, 0, Complex(-9, 0));
+    expected1.set(0, 1, Complex(-15.5, 0));
+    expected1.set(1, 0, Complex(24.8, 0));
+    expected1.set(1, 1, Complex(17.04, 0));
 
     Matrix res1 = m1 ^ 2;
     cout << "Test 1 (Example 2 Power): "
@@ -59,7 +63,8 @@ int main() {
 
     // Test 5: Power Error (non-positive exponent)
     cout << "Test 5 (Zero/Negative Power Error): "
-         << (!(m1 ^ 0).isValid() && !(m1 ^ -2).isValid() ? "PASS" : "FAIL") << endl;
+         << (!(m1 ^ 0).isValid() && !(m1 ^ -2).isValid() ? "PASS" : "FAIL")
+         << endl;
 
     return 0;
 }
