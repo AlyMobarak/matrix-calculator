@@ -1,4 +1,5 @@
 #include "matrix.hpp"
+#include <climits>
 #include <iostream>
 
 Matrix getMatrixFromUser() {
@@ -52,7 +53,14 @@ int main() {
                 cout << "ERROR" << endl; // ERROR since input is not an integer.
                 return 0;
             }
-            n = n * 10 + (ch - '0');
+            int digit = ch - '0';
+            if ((INT_MAX - digit) / 10 < n) {
+                // integer overflow (big power entered)
+                cout << "ERROR" << endl;
+                return 0;
+            }
+
+            n = n * 10 + digit;
         }
         cout << (a ^ n).getStringRepresentation() << endl;
     } else if (op == 'T') {
