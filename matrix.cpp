@@ -95,12 +95,12 @@ bool Matrix::isValid() const {
 int Matrix::getRows() const { return rows; }
 int Matrix::getCols() const { return cols; }
 Complex Matrix::get(int i, int j) const {
-    if (i < 0 || i >= 100 || j < 0 || j >= 100)
+    if (i < 0 || i >= rows || j < 0 || j >= cols)
         return Complex();
     return matrix[i][j];
 }
 void Matrix::set(int i, int j, const Complex &element) {
-    if (i < 0 || i >= 100 || j < 0 || j >= 100)
+    if (i < 0 || i >= rows || j < 0 || j >= cols)
         return;
     matrix[i][j] = element;
 }
