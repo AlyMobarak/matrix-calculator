@@ -92,14 +92,13 @@ string Complex::getStringRepresentation() const {
         oss << im << "i";
     } else if (im > 0) {
         oss << r << "+" << im << "i";
-    } else if (fabs (im == 1)) { 
-        if (im > 0 )
-            oss << "i" ;
+    } else if (fabs(im) == 1) {
+        if (im > 0)
+            oss << "i";
         else if (im < 0)
-            oss << "-i" ;
-        
+            oss << "-i";
     }
-        
+
     else {
         oss << r << im << "i";
     }
