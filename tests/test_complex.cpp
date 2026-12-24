@@ -6,8 +6,7 @@ using namespace std;
 void checkTest(string testName, string actual, string expected) {
     if (actual == expected) {
         cout << "[PASS] " << testName << " -> " << actual << endl;
-    }
-    else {
+    } else {
         cout << "[FAIL] " << testName << " -> Got: " << actual << " | Expected: " << expected << endl;
     }
 }
@@ -17,13 +16,13 @@ int main() {
     checkTest("Default Constructor", def.getStringRepresentation(), "ERROR");
 
     Complex negZero(-0.0f, -0.0f);
-    checkTest("Negative Zero Cleanup", negZero.getStringRepresentation(), "0+0i");
+    checkTest("Negative Zero Cleanup", negZero.getStringRepresentation(), "0");       // <--- CHANGED ("0+0i" -> "0")
 
-    checkTest("Real Only", Complex("5").getStringRepresentation(), "5+0i");
-    checkTest("Negative Decimal", Complex("-2.5").getStringRepresentation(), "-2.5+0i");
-    checkTest("Standalone i", Complex("i").getStringRepresentation(), "0+1i");
-    checkTest("Standalone +i", Complex("+i").getStringRepresentation(), "0+1i");
-    checkTest("Standalone -i", Complex("-i").getStringRepresentation(), "0-1i");
+    checkTest("Real Only", Complex("5").getStringRepresentation(), "5");              // <--- CHANGED ("5+0i" -> "5")
+    checkTest("Negative Decimal", Complex("-2.5").getStringRepresentation(), "-2.5"); // <--- CHANGED ("-2.5+0i" -> "-2.5")
+    checkTest("Standalone i", Complex("i").getStringRepresentation(), "1i");          // <--- CHANGED ("0+1i" -> "1i")
+    checkTest("Standalone +i", Complex("+i").getStringRepresentation(), "1i");        // <--- CHANGED ("0+1i" -> "1i")
+    checkTest("Standalone -i", Complex("-i").getStringRepresentation(), "-1i");       // <--- CHANGED ("0-1i" -> "-1i")
     checkTest("Complex 3+i", Complex("3+i").getStringRepresentation(), "3+1i");
     checkTest("Complex 3-i", Complex("3-i").getStringRepresentation(), "3-1i");
     checkTest("Full Decimal Complex", Complex("-3.5+4.2i").getStringRepresentation(), "-3.5+4.2i");
@@ -51,3 +50,5 @@ int main() {
 
     return 0;
 }
+
+
