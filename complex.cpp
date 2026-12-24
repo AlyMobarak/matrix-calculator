@@ -71,17 +71,26 @@ Complex::Complex(const string &input) {
 
 
 string Complex::getStringRepresentation() const {
-    if (mag < 0)
-        return "ERROR";
+    if (mag < 0) return "ERROR";
+
+    float r = (fabs(real) < 1e-5f) ? 0.0f : real;
+    float im = (fabs(img) < 1e-5f) ? 0.0f : img;
+
     ostringstream oss;
-    oss << real;
-    if (img >= 0) {
-        oss << "+" << img << "i";
+    if (r == 0 && im == 0) {
+        oss << 0;
+    } else if (im == 0) {
+        oss << r;
+    } else if (r == 0) {
+        oss << im << "i";
+    } else if (im > 0) {
+        oss << r << "+" << im << "i";
     } else {
-        oss << img << "i";
+        oss << r << im << "i";
     }
     return oss.str();
 }
+
 
 string Complex::getStringRepresentation() {
     return static_cast<const Complex *>(this)->getStringRepresentation();
