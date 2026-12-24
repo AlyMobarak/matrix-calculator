@@ -23,7 +23,8 @@ Complex::Complex(const string &input) {
     real = 0;
     img = 0;
     mag = -1;
-    if (input.empty()) return;
+    if (input.empty())
+        return;
 
     bool hasReal = false;
     bool hasImg = false;
@@ -31,7 +32,8 @@ Complex::Complex(const string &input) {
     int n = input.length();
 
     while (k < n) {
-        if (hasReal && hasImg) return;
+        if (hasReal && hasImg)
+            return;
 
         string num = "";
 
@@ -42,10 +44,12 @@ Complex::Complex(const string &input) {
 
         int dots = 0;
         bool hasDigits = false;
-        while (k < n && ((input[k] >= 48 && input[k] <= 57) || input[k] == 46)) {
+        while (k < n &&
+               ((input[k] >= 48 && input[k] <= 57) || input[k] == 46)) {
             if (input[k] == 46) {
                 dots++;
-                if (dots > 1) return;
+                if (dots > 1)
+                    return;
             } else {
                 hasDigits = true;
             }
@@ -54,13 +58,16 @@ Complex::Complex(const string &input) {
         }
 
         if (k < n && input[k] == 105) {
-            if (hasImg) return;
-            if (!hasDigits && dots > 0) return;
+            if (hasImg)
+                return;
+            if (!hasDigits && dots > 0)
+                return;
             img = (num == "" || num == "+") ? 1 : (num == "-") ? -1 : stof(num);
             hasImg = true;
             k++;
         } else {
-            if (!hasDigits || hasReal) return;
+            if (!hasDigits || hasReal)
+                return;
             real = stof(num);
             hasReal = true;
         }
@@ -69,9 +76,9 @@ Complex::Complex(const string &input) {
     mag = sqrt(pow(img, 2) + pow(real, 2));
 }
 
-
 string Complex::getStringRepresentation() const {
-    if (mag < 0) return "ERROR";
+    if (mag < 0)
+        return "ERROR";
 
     float r = (fabs(real) < 1e-5f) ? 0.0f : real;
     float im = (fabs(img) < 1e-5f) ? 0.0f : img;
@@ -91,11 +98,6 @@ string Complex::getStringRepresentation() const {
     return oss.str();
 }
 
-
-string Complex::getStringRepresentation() {
-    return static_cast<const Complex *>(this)->getStringRepresentation();
-}
-
 Complex Complex::operator+(const Complex &other) const {
     return Complex(real + other.real, img + other.img);
 }
@@ -112,17 +114,19 @@ Complex Complex::operator*(const Complex &other) const {
 }
 
 Complex Complex::operator/(const Complex &other) const {
-    double newMag = (double) mag / other.mag;
-    double r = newMag * ( (double) rcos() * other.rcos() + (double) rsin() * other.rsin());
-    double i = newMag * ((double) rsin() * other.rcos() - (double)  rcos() * other.rsin());
+    double newMag = (double)mag / other.mag;
+    double r = newMag *
+               ((double)rcos() * other.rcos() + (double)rsin() * other.rsin());
+    double i = newMag *
+               ((double)rsin() * other.rcos() - (double)rcos() * other.rsin());
     return Complex((float)r, (float)i);
 }
 
 Complex Complex::operator/(const float &n) const {
-    double a = (double) real/ n ;
-    double b = (double) img / n ;
-    
-    return Complex((float ) a, (float )b );
+    double a = (double)real / n;
+    double b = (double)img / n;
+
+    return Complex((float)a, (float)b);
 }
 
 Complex Complex::conjugate() const { return Complex(real, -1 * img); }

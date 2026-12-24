@@ -3,7 +3,7 @@
 #include <string>
 
 class Complex {
-private:
+  private:
     float real;
     float img;
     float mag;
@@ -11,12 +11,11 @@ private:
     float rcos() const;
     float rsin() const;
 
-public:
+  public:
     Complex();
     Complex(const float &r, const float &i);
     Complex(const std::string &input);
 
-    std::string getStringRepresentation();
     std::string getStringRepresentation() const;
 
     Complex operator+(const Complex &other) const;
