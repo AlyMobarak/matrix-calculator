@@ -42,8 +42,8 @@ int main() {
     } else if (op == '^') {
         string n_line;
         getline(cin, n_line);
-        int n;
-        for (int i = 0; i < n_line.length(); i++) {
+        int n = 0;
+        for (int i = n_line.length() - 1; i >= 0; i++) {
             if (n_line[i] < '0' || n_line[i] > '9') {
                 cout << "ERROR" << endl; // ERROR since input is not an integer.
                 return 0;
