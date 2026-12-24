@@ -20,26 +20,55 @@ Complex::Complex(const float &r, const float &i) {
 }
 
 Complex::Complex(const string &input) {
-    string str = input;
     real = 0;
     img = 0;
-    size_t iPos = str.find('i');
-    if (iPos == string::npos) {
-        real = stof(str);
-    } else {
-        str.erase(iPos, 1);
-        size_t opPos = str.find_first_of("+-", 1);
+    mag = -1;
+    if (input.empty()) return;
 
-        if (opPos == string::npos) {
-            img = (str == "" || str == "+") ? 1 : (str == "-") ? -1 : stof(str);
+    bool hasReal = false;
+    bool hasImg = false;
+    int k = 0;
+    int n = input.length();
+
+    while (k < n) {
+        if (hasReal && hasImg) return;
+
+        string num = "";
+
+        if (input[k] == '+' || input[k] == '-') {
+            num += input[k];
+            k++;
+        }
+
+        int dots = 0;
+        bool hasDigits = false;
+        while (k < n && ((input[k] >= 48 && input[k] <= 57) || input[k] == 46)) {
+            if (input[k] == 46) {
+                dots++;
+                if (dots > 1) return;
+            } else {
+                hasDigits = true;
+            }
+            num += input[k];
+            k++;
+        }
+
+        if (k < n && input[k] == 105) {
+            if (hasImg) return;
+            if (!hasDigits && dots > 0) return;
+            img = (num == "" || num == "+") ? 1 : (num == "-") ? -1 : stof(num);
+            hasImg = true;
+            k++;
         } else {
-            real = stof(str.substr(0, opPos));
-            string im = str.substr(opPos);
-            img = (im == "+") ? 1 : (im == "-") ? -1 : stof(im);
+            if (!hasDigits || hasReal) return;
+            real = stof(num);
+            hasReal = true;
         }
     }
+
     mag = sqrt(pow(img, 2) + pow(real, 2));
 }
+
 
 string Complex::getStringRepresentation() const {
     if (mag < 0)
@@ -74,14 +103,17 @@ Complex Complex::operator*(const Complex &other) const {
 }
 
 Complex Complex::operator/(const Complex &other) const {
-    float newMag = mag / other.mag;
-    float r = newMag * (rcos() * other.rcos() + rsin() * other.rsin());
-    float i = newMag * (rsin() * other.rcos() - rcos() * other.rsin());
-    return Complex(r, i);
+    double newMag = (double) mag / other.mag;
+    double r = newMag * ( (double) rcos() * other.rcos() + (double) rsin() * other.rsin());
+    double i = newMag * ((double) rsin() * other.rcos() - (double)  rcos() * other.rsin());
+    return Complex((float)r, (float)i);
 }
 
 Complex Complex::operator/(const float &n) const {
-    return Complex(real / n, img / n);
+    double a = (double) real/ n ;
+    double b = (double) img / n ;
+    
+    return Complex((float ) a, (float )b );
 }
 
 Complex Complex::conjugate() const { return Complex(real, -1 * img); }
