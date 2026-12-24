@@ -106,14 +106,21 @@ string Complex::getStringRepresentation() const {
 }
 
 Complex Complex::operator+(const Complex &other) const {
+    if (other.mag < 0 || mag < 0)
+        return Complex();
     return Complex(real + other.real, img + other.img);
 }
 
 Complex Complex::operator-(const Complex &other) const {
+    if (other.mag < 0 || mag < 0)
+        return Complex();
     return Complex(real - other.real, img - other.img);
 }
 
 Complex Complex::operator*(const Complex &other) const {
+    if (other.mag < 0 || mag < 0)
+        return Complex();
+
     float newMag = mag * other.mag;
     float r = newMag * (rcos() * other.rcos() - rsin() * other.rsin());
     float i = newMag * (rsin() * other.rcos() + rcos() * other.rsin());
@@ -121,6 +128,9 @@ Complex Complex::operator*(const Complex &other) const {
 }
 
 Complex Complex::operator/(const Complex &other) const {
+    if (other.mag < 0 || mag < 0)
+        return Complex();
+
     double newMag = (double)mag / other.mag;
     double r = newMag *
                ((double)rcos() * other.rcos() + (double)rsin() * other.rsin());
@@ -130,13 +140,20 @@ Complex Complex::operator/(const Complex &other) const {
 }
 
 Complex Complex::operator/(const float &n) const {
+    if (mag < 0)
+        return Complex();
+
     double a = (double)real / n;
     double b = (double)img / n;
 
     return Complex((float)a, (float)b);
 }
 
-Complex Complex::conjugate() const { return Complex(real, -1 * img); }
+Complex Complex::conjugate() const {
+    if (mag < 0)
+        return Complex();
+    return Complex(real, -1 * img);
+}
 
 float Complex::magnitude() const { return mag; }
 
