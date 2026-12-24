@@ -20,11 +20,11 @@ int main() {
 
     checkTest("Real Only", Complex("5").getStringRepresentation(), "5");              
     checkTest("Negative Decimal", Complex("-2.5").getStringRepresentation(), "-2.5"); 
-    checkTest("Standalone i", Complex("i").getStringRepresentation(), "1i");          
-    checkTest("Standalone +i", Complex("+i").getStringRepresentation(), "1i");        
-    checkTest("Standalone -i", Complex("-i").getStringRepresentation(), "-1i");      
-    checkTest("Complex 3+i", Complex("3+i").getStringRepresentation(), "3+1i");
-    checkTest("Complex 3-i", Complex("3-i").getStringRepresentation(), "3-1i");
+    checkTest("Standalone i", Complex("i").getStringRepresentation(), "i");
+    checkTest("Standalone +i", Complex("+i").getStringRepresentation(), "i");
+    checkTest("Standalone -i", Complex("-i").getStringRepresentation(), "-i");
+    checkTest("Complex 3+i", Complex("3+i").getStringRepresentation(), "3+i");
+    checkTest("Complex 3-i", Complex("3-i").getStringRepresentation(), "3-i");
     checkTest("Full Decimal Complex", Complex("-3.5+4.2i").getStringRepresentation(), "-3.5+4.2i");
 
     checkTest("Empty String", Complex("").getStringRepresentation(), "ERROR");

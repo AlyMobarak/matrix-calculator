@@ -93,7 +93,7 @@ void testOperations(const char *app) {
     check(app, "[1 2;3 4]\nT\n", "[1 3;2 4]");
     check(app, "[1 2;3 4]\nD\n", "-2");
     check(app, "[1 2;3 4]\nI\n", "[-2 1;1.5 -0.5]");
-    check(app, " \t[i  3-2i]  \nT\n", "[1i;3-2i]");
+    check(app, " \t[i  3-2i]  \nT\n", "[i;3-2i]");
     check(app, "[1+i]\n*\n[1-i]\n", "[2]");
     check(app, "[3]\n+\n[4]", "[7]"); // EOF without a final newline
 }

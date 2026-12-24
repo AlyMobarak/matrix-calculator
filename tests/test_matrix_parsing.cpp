@@ -105,7 +105,7 @@ void testValidStringInputs() {
                   "parsed value at " + std::to_string(r) + "," + std::to_string(c));
         }
     }
-    check(matrix.getStringRepresentation() == "[1 -2.5 1i;-1i 3+4i 1-1i]",
+    check(matrix.getStringRepresentation() == "[1 -2.5 i;-i 3+4i 1-i]",
           "canonical spacing and signs");
 
     for (const std::string input : {"[0]", "[1 2 3]", "[1;2;3]"}) {
