@@ -110,8 +110,7 @@ void Matrix::set(int i, int j, const Complex &element) {
             Multiplication & Power
 */
 Matrix Matrix::operator*(const Matrix &other) const {
-    // check that both matrix are valid and columns of first equal rows of
-    // second
+    // check that both matrix are valid and columns of first equal rows of second
     if (!isValid() || !other.isValid() || cols != other.rows) {
         return Matrix(); // rows = -1, cols = -1 -> prints "ERROR"
     }
@@ -128,17 +127,40 @@ Matrix Matrix::operator*(const Matrix &other) const {
     return result;
 }
 
-Matrix Matrix::operator^(const int &n) const {
-    // check matrix is valid and is square and power is positive
-    if (!isValid() || rows != cols || n <= 0) {
+Matrix Matrix::operator^(const int &n) const
+{
+    // check matrix is valid, square, and power is positive
+    if (!isValid() || rows != cols || n <= 0)
+    {
         return Matrix(); // prints "ERROR"
     }
-    // copy the matrix
-    Matrix result = *this;
-    // multiply matrix n times by itself
-    for (int i = 1; i < n; i++) {
-        result = result * (*this);
+
+    // initialize result as Identity matrix
+    Matrix result(rows, cols);
+    for (int i = 0; i < rows; i++)
+    {
+        for (int j = 0; j < cols; j++)
+        {
+            result.matrix[i][j] = (i == j) ? Complex(1.0f, 0.0f) : Complex(0.0f, 0.0f);
+        }
     }
+
+    Matrix base = *this;
+    int exp = n;
+
+    while (exp > 0)
+    {
+        if (exp % 2 == 1)
+        {
+            result = result * base;
+        }
+        exp /= 2;
+        if (exp > 0)
+        {
+            base = base * base;
+        }
+    }
+
     return result;
 }
 
