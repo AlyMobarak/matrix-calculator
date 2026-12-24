@@ -1,5 +1,4 @@
 #include "matrix.hpp"
-#include <cmath>
 #include <iostream>
 
 Matrix getMatrixFromUser() {
@@ -42,13 +41,20 @@ int main() {
     } else if (op == '^') {
         string n_line;
         getline(cin, n_line);
+        if (n_line.empty()) {
+            cout << "ERROR" << endl;
+            return 0;
+        }
         int n = 0;
-        for (int i = n_line.length() - 1; i >= 0; i++) {
-            if (n_line[i] < '0' || n_line[i] > '9') {
+        for (int i = 0; i < n_line.length(); i++) {
+            char ch = n_line[i];
+            cout << ch;
+            if (ch < '0' || ch > '9') {
                 cout << "ERROR" << endl; // ERROR since input is not an integer.
                 return 0;
             }
-            n += (n_line[i] - '0') * pow(10, i);
+            n = n * 10 + (ch - '0');
+            cout << " " << n << endl;
         }
         cout << (a ^ n).getStringRepresentation() << endl;
     } else if (op == 'T') {
