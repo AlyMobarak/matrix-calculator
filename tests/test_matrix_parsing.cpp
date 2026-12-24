@@ -4,9 +4,11 @@
 #include "../matrix.hpp"
 
 namespace {
+int checks = 0;
 int failures = 0;
 
 void check(bool condition, const std::string &message) {
+    ++checks;
     if (!condition) {
         std::cerr << "FAIL: " << message << '\n';
         ++failures;
@@ -65,16 +67,84 @@ void testGetSetAndStringRepresentation() {
           "get and set work at the final in-bounds element");
 }
 
+void testBounds() {
+    checkInvalid(Matrix(0, 0), "empty dimensions");
+    checkInvalid(Matrix(0, 1), "zero rows");
+    checkInvalid(Matrix(1, 0), "zero columns");
+    checkInvalid(Matrix(101, 100), "too many rows");
+    checkInvalid(Matrix(100, 101), "too many columns");
+    checkInvalid(Matrix(101, 101), "both dimensions too large");
+
+    Matrix matrix("[1 2 3;4 5 6]");
+    const int indices[][2] = {{-1, 0}, {0, -1}, {2, 0}, {0, 3},
+                              {99, 99}, {100, 0}, {0, 100}};
+    for (const auto &index : indices) {
+        int r = index[0], c = index[1];
+        const std::string position =
+            "(" + std::to_string(r) + ", " + std::to_string(c) + ")";
+        matrix.set(r, c, Complex(42, 0));
+        check(matrix.get(r, c).magnitude() < 0, "invalid get at " + position);
+        check(matrix.getStringRepresentation() == "[1 2 3;4 5 6]",
+              "invalid set leaves matrix unchanged at " + position);
+    }
+}
+
+void testValidStringInputs() {
+    const Matrix matrix(" \t[ 1    -2.5\t i ;  -i  3+4i  1-i ] \r\n");
+    check(matrix.isValid(), "mixed values with whitespace");
+    check(matrix.getRows() == 2 && matrix.getCols() == 3,
+          "parsed rectangular dimensions");
+
+    const float real[2][3] = {{1, -2.5f, 0}, {0, 3, 1}};
+    const float imag[2][3] = {{0, 0, 1}, {-1, 4, -1}};
+    for (int r = 0; r < 2; ++r) {
+        for (int c = 0; c < 3; ++c) {
+            const Complex value = matrix.get(r, c);
+            check(value.magnitude() >= 0 && value.getReal() == real[r][c] &&
+                      value.getImg() == imag[r][c],
+                  "parsed value at " + std::to_string(r) + "," + std::to_string(c));
+        }
+    }
+    check(matrix.getStringRepresentation() == "[1 -2.5 1i;-1i 3+4i 1-1i]",
+          "canonical spacing and signs");
+
+    for (const std::string input : {"[0]", "[1 2 3]", "[1;2;3]"}) {
+        check(Matrix(input).getStringRepresentation() == input,
+              "round trip " + input);
+    }
+}
+
+std::string grid(int rows, int cols) {
+    std::string input = "[";
+    for (int r = 0; r < rows; ++r) {
+        if (r > 0)
+            input += ';';
+        for (int c = 0; c < cols; ++c) {
+            if (c > 0)
+                input += ' ';
+            input += std::to_string(r * cols + c);
+        }
+    }
+    return input + "]";
+}
+
+void testStringSizeLimits() {
+    const std::string input = grid(100, 100);
+    const Matrix maximum(input);
+    check(maximum.isValid() && maximum.getRows() == 100 && maximum.getCols() == 100,
+          "parse maximum dimensions");
+    check(maximum.getStringRepresentation() == input, "all 10000 values survive parsing");
+    checkInvalid(Matrix(grid(101, 100)), "101 rows in string");
+    checkInvalid(Matrix(grid(100, 101)), "101 columns in string");
+}
+
 void testInvalidStringInputs() {
-    checkInvalid(Matrix("not a matrix"),
-                 "string input without an opening bracket");
-    checkInvalid(Matrix("["),
-                 "string input without matrix elements");
-
-    const Matrix validValues("[1 -2.5;3+4i 1-i]");
-    check(validValues.isValid(),
-          "string constructor accepts real and complex numeric tokens");
-
+    for (const std::string input : {
+             "", "   ", "not a matrix", "[", "[]", "[ ]", "[1", "1]",
+             "[1 2;3]", "[1;2 3]", "[1 2;]", "[;1 2]", "[1;;2]", "[1; ;2]",
+             "[[1 2]]", "[1 2]]", "[1,2]", "[1 2]abc", "[1 2;3 abc]", "[2i3]"}) {
+        checkInvalid(Matrix(input), "reject '" + input + "'");
+    }
     checkInvalid(Matrix("[abc]"), "non-numeric token");
     checkInvalid(Matrix("[1+2]"), "missing imaginary unit");
     checkInvalid(Matrix("[1++2i]"), "repeated sign in complex token");
@@ -85,12 +155,15 @@ void testInvalidStringInputs() {
 int main() {
     testConstructorsAndDimensions();
     testGetSetAndStringRepresentation();
+    testBounds();
+    testValidStringInputs();
+    testStringSizeLimits();
     testInvalidStringInputs();
 
     if (failures != 0) {
-        std::cerr << failures << " Matrix test(s) failed\n";
+        std::cerr << failures << " of " << checks << " matrix checks failed\n";
         return 1;
     }
-    std::cout << "All implemented non-arithmetic Matrix tests passed\n";
+    std::cout << checks << " matrix checks passed\n";
     return 0;
 }
