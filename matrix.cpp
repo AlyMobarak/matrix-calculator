@@ -15,6 +15,13 @@ Matrix::Matrix() {
 Matrix::Matrix(int r, int c) {
     rows = r;
     cols = c;
+
+    // Zero-initialize
+    for (int i = 0; i < r; i++) {
+        for (int j = 0; j < c; j++) {
+            matrix[i][j] = Complex(0, 0);
+        }
+    }
 }
 
 Matrix::Matrix(const string &input) {
@@ -81,7 +88,7 @@ string Matrix::getStringRepresentation() const {
 }
 
 bool Matrix::isValid() const {
-    return cols >= 0 && rows >= 0 && cols <= 100 && rows <= 100;
+    return cols > 0 && rows > 0 && cols <= 100 && rows <= 100;
 }
 int Matrix::getRows() const { return rows; }
 int Matrix::getCols() const { return cols; }
