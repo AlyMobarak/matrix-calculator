@@ -186,26 +186,46 @@ Matrix Matrix::getInverse() const {
     for (int i = 0; i < rows; i++) {
         identity.set(i, i, Complex(1, 0));
     }
+    // Find the largest element magnitude in the whole matrix so our zero
+    // tolerance scales with the matrix's values (float has ~7 digits of precision).
+    float maxVal = 0.0f;
     for (int i = 0; i < rows; i++) {
         for (int j = 0; j < cols; j++) {
-            temp.set(i, j, matrix[i][j]); // because const won't give a
-                                          // permition to edit ~~matrix~~
+            if (matrix[i][j].magnitude() > maxVal) {
+                maxVal = matrix[i][j].magnitude();
+            }
+            temp.set(i, j, matrix[i][j]); // Copy original matrix into temp because getInverse() is const
         }
     }
-    for (int i = 0; i < rows; i++) {
 
-        if ((temp.get(i, i)).magnitude() < 1e-6) {
-            int rowNum = -1; // rowNum =-1 as 0 is an existing number what if
-                             // the first row has the zero
-            for (int r = i + 1; r < rows; r++) {
-                if (temp.get(r, i).magnitude() >= 1e-6) {
-                    rowNum = r;
-                    break;
-                }
+    // Scale-aware tolerance: catches tiny float rounding leftovers (e.g. [3 7;27 63]
+    // or [300000 700000;2700000 6300000]) as zero instead of dividing by them.
+    float esp = 1e-5f * maxVal;
+    // Keep a minimum floor of 1e-6 so all-zero matrices (maxVal == 0) still trigger ERROR.
+    if (esp < 1e-6f) {
+        esp = 1e-6f;
+    }
+
+    for (int i = 0; i < rows; i++) {
+        // Partial Pivoting: start assuming row i has the largest value in column i,
+        // then check all rows below it to bring the largest magnitude to the diagonal.
+        // Benefit: avoids dividing by small numbers, which keeps float rounding errors tiny.
+        int rowNum = i;
+        for (int r = i + 1; r < rows; r++) {
+            if (temp.get(r, i).magnitude() > temp.get(rowNum, i).magnitude()) {
+                rowNum = r;
             }
-            if (rowNum == -1) {
-                return Matrix(-1, -1);
-            }
+        }
+
+        // If even the largest candidate in column i is smaller than esp, the column
+        // is effectively zero -> matrix is singular (no inverse exists) -> return ERROR.
+        if (temp.get(rowNum, i).magnitude() < esp) {
+            return Matrix(-1, -1);
+        }
+
+        // Only swap if a better (larger) row was found below row i; apply the exact
+        // same swap to both temp and identity to keep [temp | identity] equivalent.
+        if (rowNum != i) {
             for (int k = 0; k < rows; k++) {
                 Complex t = temp.get(i, k);
                 temp.set(i, k, temp.get(rowNum, k));
