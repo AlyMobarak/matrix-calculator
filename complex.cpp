@@ -89,21 +89,23 @@ string Complex::getStringRepresentation() const {
     } else if (im == 0) {
         oss << r;
     } else if (r == 0) {
-        oss << im << "i";
-    } else if (im > 0) {
-        oss << r << "+" << im << "i";
+        if (fabs(im) == 1)
+            oss << (im > 0 ? "i" : "-i");
+        else
+            oss << im << "i";
     } else if (fabs(im) == 1) {
         if (im > 0)
-            oss << "i";
-        else if (im < 0)
-            oss << "-i";
-    }
-
-    else {
+            oss << r << "+i";
+        else
+            oss << r << "-i";
+    } else if (im > 0) {
+        oss << r << "+" << im << "i";
+    } else {
         oss << r << im << "i";
     }
     return oss.str();
 }
+
 
 Complex Complex::operator+(const Complex &other) const {
     if (other.mag < 0 || mag < 0)
