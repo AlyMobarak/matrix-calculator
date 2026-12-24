@@ -122,15 +122,14 @@ Complex Complex::operator-(const Complex &other) const {
 Complex Complex::operator*(const Complex &other) const {
     if (other.mag < 0 || mag < 0)
         return Complex();
-
-    float newMag = mag * other.mag;
-    float r = newMag * (rcos() * other.rcos() - rsin() * other.rsin());
-    float i = newMag * (rsin() * other.rcos() + rcos() * other.rsin());
-    return Complex(r, i);
+    
+    double r = (double)real * other.real-(double) img * other.img ;
+    double i = (double) real * other.img +(double) img * other.real;
+    return Complex((float)r,(float) i);
 }
 
 Complex Complex::operator/(const Complex &other) const {
-    if (other.mag < 0 || mag < 0)
+    if (other.mag <= 0 || mag < 0)
         return Complex();
 
     double newMag = (double)mag / other.mag;
@@ -142,7 +141,7 @@ Complex Complex::operator/(const Complex &other) const {
 }
 
 Complex Complex::operator/(const float &n) const {
-    if (mag < 0)
+    if (n == 0 || mag < 0)
         return Complex();
 
     double a = (double)real / n;
