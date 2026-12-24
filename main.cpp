@@ -48,13 +48,11 @@ int main() {
         int n = 0;
         for (int i = 0; i < n_line.length(); i++) {
             char ch = n_line[i];
-            cout << ch;
             if (ch < '0' || ch > '9') {
                 cout << "ERROR" << endl; // ERROR since input is not an integer.
                 return 0;
             }
             n = n * 10 + (ch - '0');
-            cout << " " << n << endl;
         }
         cout << (a ^ n).getStringRepresentation() << endl;
     } else if (op == 'T') {
