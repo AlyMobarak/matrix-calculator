@@ -222,16 +222,16 @@ Matrix Matrix::getInverse() const {
 
     // Scale-aware tolerance: catches tiny float rounding leftovers (e.g. [3 7;27 63]
     // or [300000 700000;2700000 6300000]) as zero instead of dividing by them.
-    float esp = 1e-5f * maxVal;
+    float eps = 1e-5f * maxVal;
     // Keep a minimum floor of 1e-6 so all-zero matrices (maxVal == 0) still trigger ERROR.
-    if (esp < 1e-6f) {
-        esp = 1e-6f;
+    if (eps < 1e-6f) {
+        eps = 1e-6f;
     }
 
     for (int i = 0; i < rows; i++) {
         // Partial Pivoting: start assuming row i has the largest value in column i,
         // then check all rows below it to bring the largest magnitude to the diagonal.
-        // Benefit: avoids dividing by small numbers, which keeps float rounding errors tiny.
+        //to avoids dividing by small numbers, which keeps float rounding errors tiny.
         int rowNum = i;
         for (int r = i + 1; r < rows; r++) {
             if (temp.get(r, i).magnitude() > temp.get(rowNum, i).magnitude()) {
@@ -239,9 +239,9 @@ Matrix Matrix::getInverse() const {
             }
         }
 
-        // If even the largest candidate in column i is smaller than esp, the column
+        // If even the largest candidate in column i is smaller than eps, the column
         // is effectively zero -> matrix is singular (no inverse exists) -> return ERROR.
-        if (temp.get(rowNum, i).magnitude() < esp) {
+        if (temp.get(rowNum, i).magnitude() < eps) {
             return Matrix(-1, -1);
         }
 
@@ -257,13 +257,12 @@ Matrix Matrix::getInverse() const {
                 identity.set(rowNum, k, l);
             }
         }
-        Complex t =
-            temp.get(i, i); // used for storing the value that we will divide by
+        Complex t = temp.get(i, i); // used for storing the value that we will divide by
         for (int k = 0; k < rows; k++) {
             temp.set(i, k, (temp.get(i, k) / t));
             identity.set(i, k, (identity.get(i, k) / t));
         }
-        for (int r = 0; r < rows; r++) {
+        for (int r = 0; r < rows; r++) {                                          // making the other rows zero in the current column
             if (r == i) {
                 continue;
             }
