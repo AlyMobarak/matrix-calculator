@@ -20,6 +20,10 @@ int main() {
 
     string op_line;
     getline(cin, op_line);
+
+    if (!op_line.empty() && op_line.back() == '\r')
+        op_line.pop_back();
+
     if (op_line.length() != 1) {
         cout << "ERROR" << endl;
         return 0;
@@ -45,6 +49,8 @@ int main() {
         if (n_line.empty()) {
             cout << "ERROR" << endl;
             return 0;
+        } else if (n_line.back() == '\r') {
+            n_line.pop_back(); // remove extra whitespace character
         }
         int n = 0;
         for (size_t i = 0; i < n_line.length(); i++) {
