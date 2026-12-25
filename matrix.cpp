@@ -78,7 +78,10 @@ string Matrix::getStringRepresentation() const {
     string result = "[";
     for (int r = 0; r < rows; r++) {
         for (int c = 0; c < cols; c++) {
-            result += matrix[r][c].getStringRepresentation();
+            string str_rep = matrix[r][c].getStringRepresentation();
+            if (str_rep == "ERROR")
+                return "ERROR";
+            result += str_rep;
             if (c != cols - 1)
                 result += ' ';
         }
