@@ -47,7 +47,7 @@ int main() {
             return 0;
         }
         int n = 0;
-        for (int i = 0; i < n_line.length(); i++) {
+        for (size_t i = 0; i < n_line.length(); i++) {
             char ch = n_line[i];
             if (ch < '0' || ch > '9') {
                 cout << "ERROR" << endl; // ERROR since input is not an integer.

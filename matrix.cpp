@@ -95,12 +95,12 @@ bool Matrix::isValid() const {
 int Matrix::getRows() const { return rows; }
 int Matrix::getCols() const { return cols; }
 Complex Matrix::get(int i, int j) const {
-    if (i < 0 || i >= rows || j < 0 || j >= cols)
+    if (!isValid() || i < 0 || i >= rows || j < 0 || j >= cols)
         return Complex();
     return matrix[i][j];
 }
 void Matrix::set(int i, int j, const Complex &element) {
-    if (i < 0 || i >= rows || j < 0 || j >= cols)
+    if (!isValid() || i < 0 || i >= rows || j < 0 || j >= cols)
         return;
     matrix[i][j] = element;
 }
@@ -110,7 +110,8 @@ void Matrix::set(int i, int j, const Complex &element) {
             Multiplication & Power
 */
 Matrix Matrix::operator*(const Matrix &other) const {
-    // check that both matrix are valid and columns of first equal rows of second
+    // check that both matrix are valid and columns of first equal rows of
+    // second
     if (!isValid() || !other.isValid() || cols != other.rows) {
         return Matrix(); // rows = -1, cols = -1 -> prints "ERROR"
     }
@@ -127,36 +128,30 @@ Matrix Matrix::operator*(const Matrix &other) const {
     return result;
 }
 
-Matrix Matrix::operator^(const int &n) const
-{
+Matrix Matrix::operator^(const int &n) const {
     // check matrix is valid, square, and power is positive
-    if (!isValid() || rows != cols || n <= 0)
-    {
+    if (!isValid() || rows != cols || n <= 0) {
         return Matrix(); // prints "ERROR"
     }
 
     // initialize result as Identity matrix
     Matrix result(rows, cols);
-    for (int i = 0; i < rows; i++)
-    {
-        for (int j = 0; j < cols; j++)
-        {
-            result.matrix[i][j] = (i == j) ? Complex(1.0f, 0.0f) : Complex(0.0f, 0.0f);
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            result.matrix[i][j] =
+                (i == j) ? Complex(1.0f, 0.0f) : Complex(0.0f, 0.0f);
         }
     }
 
     Matrix base = *this;
     int exp = n;
 
-    while (exp > 0)
-    {
-        if (exp % 2 == 1)
-        {
+    while (exp > 0) {
+        if (exp % 2 == 1) {
             result = result * base;
         }
         exp /= 2;
-        if (exp > 0)
-        {
+        if (exp > 0) {
             base = base * base;
         }
     }
@@ -174,7 +169,8 @@ Matrix Matrix::operator^(const int &n) const
 // -------------------------------------------------------------------
 Matrix Matrix::transpose() const {
     if (!isValid()) {
-        return Matrix(-1, -1); // Invalid matrix -> return ERROR sentinel (-1, -1)
+        return Matrix(-1,
+                      -1); // Invalid matrix -> return ERROR sentinel (-1, -1)
     }
     Matrix result(cols, rows); // Swapped dimensions: old cols become new rows
     for (int i = 0; i < rows; i++) {
@@ -195,26 +191,32 @@ Matrix Matrix::operator/(const Matrix &other) const {
         return Matrix(-1, -1); // Empty/invalid left matrix -> ERROR
     }
     if (!(isValid() && other.isValid() && (cols == other.getRows()))) {
-        return Matrix(-1, -1); // Either matrix invalid or dimensions cannot multiply
+        return Matrix(
+            -1, -1); // Either matrix invalid or dimensions cannot multiply
     }
     // Compute B^-1 once and store it in dummy so we don't compute it twice.
-    // If B is non-square or singular (det == 0), getInverse() returns Matrix(-1, -1).
+    // If B is non-square or singular (det == 0), getInverse() returns
+    // Matrix(-1, -1).
     Matrix dummy = other.getInverse();
     if (!dummy.isValid()) {
-        return Matrix(-1, -1); // B has no inverse -> division impossible -> ERROR
+        return Matrix(-1,
+                      -1); // B has no inverse -> division impossible -> ERROR
     }
-    // (*this) is the left matrix A; multiply A by B^-1 using teammate's operator*.
+    // (*this) is the left matrix A; multiply A by B^-1 using teammate's
+    // operator*.
     Matrix result = (*this) * dummy;
     return result;
 }
 
 // -------------------------------------------------------------------
-// 3) Inverse: Gauss-Jordan Elimination O(n^3) with Row Scaling & Partial Pivoting.
-//    Goal: apply the same row operations to [temp | identity] until temp becomes I;
-//    then identity has transformed into A^-1.
+// 3) Inverse: Gauss-Jordan Elimination O(n^3) with Row Scaling & Partial
+// Pivoting.
+//    Goal: apply the same row operations to [temp | identity] until temp
+//    becomes I; then identity has transformed into A^-1.
 // -------------------------------------------------------------------
 Matrix Matrix::getInverse() const {
-    // Only valid, non-empty square matrices (rows == cols > 0) can have an inverse.
+    // Only valid, non-empty square matrices (rows == cols > 0) can have an
+    // inverse.
     if (!((rows > 0) && (rows == cols))) {
         return Matrix(-1, -1);
     }
@@ -222,50 +224,57 @@ Matrix Matrix::getInverse() const {
         return Matrix(-1, -1);
     }
 
-    // temp holds a modifiable copy of the original matrix (matrix is const here).
-    // identity starts as the scaled identity matrix and becomes A^-1 at the end.
+    // temp holds a modifiable copy of the original matrix (matrix is const
+    // here). identity starts as the scaled identity matrix and becomes A^-1 at
+    // the end.
     Matrix temp(rows, cols);
     Matrix identity(rows, cols);
 
     // STEP 0 — Row Scaling (Equilibration):
-    // Divide each row by its own largest element magnitude (rowMax) so every row
-    // starts with max magnitude = 1.
-    // Why: prevents false ERROR on matrices with huge & tiny rows together (e.g.
-    // [10000 0;0 0.01]) or tiny valid matrices (e.g. [0.0000005 0;0 0.0000005]).
+    // Divide each row by its own largest element magnitude (rowMax) so every
+    // row starts with max magnitude = 1. Why: prevents false ERROR on matrices
+    // with huge & tiny rows together (e.g. [10000 0;0 0.01]) or tiny valid
+    // matrices (e.g. [0.0000005 0;0 0.0000005]).
     for (int i = 0; i < rows; i++) {
         float rowMax = 0.0f; // Largest magnitude found in row i so far
         for (int j = 0; j < cols; j++) {
             float m = matrix[i][j].magnitude(); // Current cell's magnitude
             if (m < 0.0f) {
-                return Matrix(-1, -1); // mag == -1 means invalid Complex element -> ERROR
+                return Matrix(
+                    -1, -1); // mag == -1 means invalid Complex element -> ERROR
             }
             if (m > rowMax) {
                 rowMax = m;
             }
         }
-        // If an entire row is zero, the matrix is singular -> no inverse exists.
+        // If an entire row is zero, the matrix is singular -> no inverse
+        // exists.
         if (rowMax == 0.0f) {
             return Matrix(-1, -1);
         }
-        // Copy row i into temp and scale it by float rowMax (uses Complex / float).
+        // Copy row i into temp and scale it by float rowMax (uses Complex /
+        // float).
         for (int j = 0; j < cols; j++) {
             temp.set(i, j, matrix[i][j] / rowMax);
         }
-        // Apply the exact same division to row i of identity (only diagonal (i, i) is 1).
+        // Apply the exact same division to row i of identity (only diagonal (i,
+        // i) is 1).
         identity.set(i, i, Complex(1.0f, 0.0f) / rowMax);
     }
 
-    // Zero tolerance (epsilon): since every row is scaled to ~1, any pivot smaller
-    // than 1e-5 is treated as float rounding leftover (effectively zero).
+    // Zero tolerance (epsilon): since every row is scaled to ~1, any pivot
+    // smaller than 1e-5 is treated as float rounding leftover (effectively
+    // zero).
     float eps = 1e-5f;
 
-    // Main Gauss-Jordan loop: fix one column i at a time (make diagonal = 1, rest = 0).
+    // Main Gauss-Jordan loop: fix one column i at a time (make diagonal = 1,
+    // rest = 0).
     for (int i = 0; i < rows; i++) {
         // STEP 1 — Partial Pivoting:
-        // Search from row i down to the last row to find the row with the largest
-        // magnitude in column i.
-        // Why: avoids dividing by 0 or tiny numbers, keeping float rounding errors tiny
-        // (prevents bugs like [3 7;27 63] giving a huge fake inverse).
+        // Search from row i down to the last row to find the row with the
+        // largest magnitude in column i. Why: avoids dividing by 0 or tiny
+        // numbers, keeping float rounding errors tiny (prevents bugs like [3
+        // 7;27 63] giving a huge fake inverse).
         int rowNum = i;
         for (int r = i + 1; r < rows; r++) {
             if (temp.get(r, i).magnitude() > temp.get(rowNum, i).magnitude()) {
@@ -273,14 +282,16 @@ Matrix Matrix::getInverse() const {
             }
         }
 
-        // If even the largest candidate in column i is < eps, the whole lower column
-        // is effectively zero -> matrix is singular (det == 0) -> return ERROR.
+        // If even the largest candidate in column i is < eps, the whole lower
+        // column is effectively zero -> matrix is singular (det == 0) -> return
+        // ERROR.
         if (temp.get(rowNum, i).magnitude() < eps) {
             return Matrix(-1, -1);
         }
 
         // Swap row i with rowNum (only if a larger row was found below row i).
-        // Must swap in BOTH temp and identity so the two matrices stay equivalent.
+        // Must swap in BOTH temp and identity so the two matrices stay
+        // equivalent.
         if (rowNum != i) {
             for (int k = 0; k < rows; k++) {
                 Complex t = temp.get(i, k);
@@ -294,8 +305,9 @@ Matrix Matrix::getInverse() const {
         }
 
         // STEP 2 — Normalize row i:
-        // Save the diagonal element t FIRST (before dividing overwrites temp(i, i) with 1),
-        // then divide every column k in row i of BOTH temp and identity by t.
+        // Save the diagonal element t FIRST (before dividing overwrites temp(i,
+        // i) with 1), then divide every column k in row i of BOTH temp and
+        // identity by t.
         Complex t = temp.get(i, i);
         for (int k = 0; k < rows; k++) {
             temp.set(i, k, (temp.get(i, k) / t));
@@ -313,7 +325,8 @@ Matrix Matrix::getInverse() const {
             Complex zeroing = temp.get(r, i);
             for (int k = 0; k < rows; k++) {
                 temp.set(r, k, temp.get(r, k) - zeroing * temp.get(i, k));
-                identity.set(r, k, identity.get(r, k) - zeroing * identity.get(i, k));
+                identity.set(r, k,
+                             identity.get(r, k) - zeroing * identity.get(i, k));
             }
         }
     }
