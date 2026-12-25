@@ -1,10 +1,10 @@
 // ===================================================================
 // Tests for: transpose(), getInverse(), and operator/
-// Implemented in: matrix_operations_follow_up.cpp
+// Implemented in: matrix.cpp (Hassan's part)
 //
 // How to compile and run (from the project root folder):
-//   g++ -std=c++17 tests/test_matrix_operations_follow_up.cpp matrix.cpp complex.cpp matrix_operations_follow_up.cpp "-Wl,--stack,268435456" -o test_matrix_operations_follow_up
-//   ./test_matrix_operations_follow_up
+//   g++ -std=c++17 tests/test_div_inverse_transpose.cpp matrix.cpp complex.cpp "-Wl,--stack,268435456" -o test_div_inverse_transpose
+//   ./test_div_inverse_transpose
 //
 // Note about "--stack,268435456":
 //   Every Matrix has a 100x100 Complex array inside it (~120 KB).
@@ -243,12 +243,50 @@ void testInverse() {
     // 7) Singular matrices (determinant = 0, no inverse exists) -> must return ERROR
     check(isError(makeReal({{1, 2}, {2, 4}}).getInverse()),
           "singular 2x2 [1 2;2 4] -> ERROR");
+    check(isError(makeReal({{3, 7}, {27, 63}}).getInverse()),
+          "singular 2x2 [3 7;27 63] (rounding trap) -> ERROR");
+    check(isError(makeReal({{300000, 700000}, {2700000, 6300000}}).getInverse()),
+          "singular 2x2 large scale [300000 700000;2700000 6300000] -> ERROR");
+    Matrix singularComplex(2, 2);
+    singularComplex.set(0, 0, Complex(3, 3));
+    singularComplex.set(0, 1, Complex(7, 7));
+    singularComplex.set(1, 0, Complex(27, 27));
+    singularComplex.set(1, 1, Complex(63, 63));
+    check(isError(singularComplex.getInverse()),
+          "singular complex 2x2 -> ERROR");
     check(isError(makeReal({{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}).getInverse()),
           "singular 3x3 [1 2 3;4 5 6;7 8 9] -> ERROR");
     check(isError(makeReal({{0, 1}, {0, 2}}).getInverse()),
           "whole column is zero -> ERROR");
     check(isError(makeReal({{1, 2}, {0, 0}}).getInverse()),
           "last row is zero -> ERROR");
+
+    // 7b) Row scaling & partial pivoting edge cases (all valid!)
+    Matrix smallPivot = makeReal({{0.0001f, 1.0f}, {1.0f, 1.0f}});
+    check(matricesEqual(smallPivot * smallPivot.getInverse(), makeIdentity(2)),
+          "tiny diagonal pivot [0.0001 1;1 1] needs partial pivoting");
+    Matrix wideScale = makeReal({{10000.0f, 0.0f}, {0.0f, 0.01f}});
+    check(matricesEqual(wideScale.getInverse(),
+                        makeReal({{0.0001f, 0.0f}, {0.0f, 100.0f}})),
+          "wide scale [10000 0;0 0.01] succeeds via row scaling");
+    Matrix widerScale = makeReal({{1000000.0f, 0.0f}, {0.0f, 1.0f}});
+    check(matricesEqual(widerScale.getInverse(),
+                        makeReal({{1e-6f, 0.0f}, {0.0f, 1.0f}})),
+          "wider scale [1000000 0;0 1] succeeds via row scaling");
+    Matrix tinyValid = makeReal({{0.0000005f, 0.0f}, {0.0f, 0.0000005f}});
+    check(matricesEqual(tinyValid.getInverse(),
+                        makeReal({{2000000.0f, 0.0f}, {0.0f, 2000000.0f}})),
+          "tiny valid [0.0000005 0;0 0.0000005] succeeds via row scaling");
+    Matrix tinyDet(20, 20);
+    Matrix tinyDetExpected(20, 20);
+    for (int i = 0; i < 20; i++) {
+        for (int j = 0; j < 20; j++) {
+            tinyDet.set(i, j, Complex(i == j ? 0.5f : 0.0f, 0.0f));
+            tinyDetExpected.set(i, j, Complex(i == j ? 2.0f : 0.0f, 0.0f));
+        }
+    }
+    check(matricesEqual(tinyDet.getInverse(), tinyDetExpected),
+          "20x20 0.5*I (det < 1e-6, still valid!) -> 2*I");
 
     // 8) Wrong shapes / invalid inputs -> must return ERROR
     check(isError(makeReal({{1, 2, 3}, {4, 5, 6}}).getInverse()),
@@ -356,6 +394,11 @@ void testDivision() {
     // 7) Error cases -> all must return ERROR (-1, -1)
     check(isError(c / makeReal({{1, 2}, {2, 4}})),
           "divide by singular matrix -> ERROR");
+    check(isError(c / makeReal({{3, 7}, {27, 63}})),
+          "divide by [3 7;27 63] (rounding trap) -> ERROR");
+    Matrix wideDiv = makeReal({{1000000.0f, 0.0f}, {0.0f, 1.0f}});
+    check(matricesEqual(wideDiv / wideDiv, makeIdentity(2)),
+          "wide scale [1000000 0;0 1] / itself == I");
     check(isError(c / makeReal({{1, 2, 3}, {4, 5, 6}})),
           "divide by non-square matrix -> ERROR");
     check(isError(c / makeIdentity(3)),

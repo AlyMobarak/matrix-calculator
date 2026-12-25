@@ -205,33 +205,41 @@ Matrix Matrix::getInverse() const {
     }
     Matrix temp(rows, cols);
     Matrix identity(rows, cols);
+
+    // Row Scaling (Equilibration): scale each row by its own largest element
+    // magnitude so every row has max magnitude = 1 before Gauss-Jordan starts.
+    // Benefit: handles both huge/tiny rows in the same matrix (e.g. [10000 0;0 0.01])
+    // and very small valid matrices (e.g. [0.0000005 0;0 0.0000005]) without false ERROR.
     for (int i = 0; i < rows; i++) {
-        identity.set(i, i, Complex(1, 0));
-    }
-    // Find the largest element magnitude in the whole matrix so our zero
-    // tolerance scales with the matrix's values (float has ~7 digits of precision).
-    float maxVal = 0.0f;
-    for (int i = 0; i < rows; i++) {
+        float rowMax = 0.0f;
         for (int j = 0; j < cols; j++) {
-            if (matrix[i][j].magnitude() > maxVal) {
-                maxVal = matrix[i][j].magnitude();
+            float m = matrix[i][j].magnitude();
+            if (m < 0.0f) {
+                return Matrix(-1, -1); // Invalid Complex element inside matrix
             }
-            temp.set(i, j, matrix[i][j]); // Copy original matrix into temp because getInverse() is const
+            if (m > rowMax) {
+                rowMax = m;
+            }
         }
+        // If an entire row is zero, the matrix is singular -> no inverse exists.
+        if (rowMax == 0.0f) {
+            return Matrix(-1, -1);
+        }
+        // Divide row i of both temp and identity by rowMax so [temp | identity] stays equivalent.
+        for (int j = 0; j < cols; j++) {
+            temp.set(i, j, matrix[i][j] / rowMax);
+        }
+        identity.set(i, i, Complex(1.0f, 0.0f) / rowMax);
     }
 
-    // Scale-aware tolerance: catches tiny float rounding leftovers (e.g. [3 7;27 63]
-    // or [300000 700000;2700000 6300000]) as zero instead of dividing by them.
-    float eps = 1e-5f * maxVal;
-    // Keep a minimum floor of 1e-6 so all-zero matrices (maxVal == 0) still trigger ERROR.
-    if (eps < 1e-6f) {
-        eps = 1e-6f;
-    }
+    // Since every row is now scaled to ~1, a single tolerance works reliably
+    // across all matrix scales (including [3 7;27 63] and [300000 700000;2700000 6300000]).
+    float eps = 1e-5f;
 
     for (int i = 0; i < rows; i++) {
         // Partial Pivoting: start assuming row i has the largest value in column i,
         // then check all rows below it to bring the largest magnitude to the diagonal.
-        //to avoids dividing by small numbers, which keeps float rounding errors tiny.
+        // Benefit: avoids dividing by small numbers, keeping float rounding errors tiny.
         int rowNum = i;
         for (int r = i + 1; r < rows; r++) {
             if (temp.get(r, i).magnitude() > temp.get(rowNum, i).magnitude()) {
@@ -262,18 +270,14 @@ Matrix Matrix::getInverse() const {
             temp.set(i, k, (temp.get(i, k) / t));
             identity.set(i, k, (identity.get(i, k) / t));
         }
-        for (int r = 0; r < rows; r++) {                                          // making the other rows zero in the current column
+        for (int r = 0; r < rows; r++) { // making the other rows zero in the current column
             if (r == i) {
                 continue;
             }
             Complex zeroing = temp.get(r, i);
             for (int k = 0; k < rows; k++) {
-                temp.set(r, k,
-                         (Complex(-1, 0) * zeroing * temp.get(i, k) +
-                          temp.get(r, k)));
-                identity.set(r, k,
-                             Complex(-1, 0) * zeroing * identity.get(i, k) +
-                                 identity.get(r, k));
+                temp.set(r, k, temp.get(r, k) - zeroing * temp.get(i, k));
+                identity.set(r, k, identity.get(r, k) - zeroing * identity.get(i, k));
             }
         }
     }
