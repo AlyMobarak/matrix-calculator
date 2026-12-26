@@ -1,6 +1,7 @@
 // This is where we define the functions for the Matrix class.
 #include "matrix.hpp"
 #include "complex.hpp"
+#include <cmath>
 #include <iostream>
 
 /*
