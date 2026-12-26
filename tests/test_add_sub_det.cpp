@@ -6,277 +6,221 @@
 using namespace std;
 
 const float EPSILON = 1e-4f;
-
 int totalTests = 0;
 int passedTests = 0;
 
-// Compare two Complex numbers using the magnitude of their difference.
-// This avoids needing an overloaded == operator.
 bool complexEquals(const Complex& actual, const Complex& expected) {
-    // A negative magnitude is the project's invalid Complex marker.
-    if (actual.magnitude() < 0 || expected.magnitude() < 0) {
+    if (actual.magnitude() < 0 || expected.magnitude() < 0)
         return false;
-    }
-
     return (actual - expected).magnitude() < EPSILON;
 }
 
-// Print PASS or FAIL and update the test counters.
-void checkTest(const string& testName, bool passed) {
-    totalTests++;
-
+void checkTest(const string& name, bool passed) {
+    ++totalTests;
     if (passed) {
-        passedTests++;
-        cout << "[PASS] " << testName << '\n';
+        ++passedTests;
+        cout << "[PASS] " << name << '\n';
     } else {
-        cout << "[FAIL] " << testName << '\n';
+        cout << "[FAIL] " << name << '\n';
     }
 }
 
-// Compare two matrices element by element.
 bool matricesEqual(const Matrix& actual, const Matrix& expected) {
-    if (!actual.isValid() || !expected.isValid()) {
+    if (!actual.isValid() || !expected.isValid() ||
+        actual.getRows() != expected.getRows() ||
+        actual.getCols() != expected.getCols())
         return false;
-    }
 
-    if (actual.getRows() != expected.getRows() ||
-        actual.getCols() != expected.getCols()) {
-        return false;
-    }
-
-    for (int r = 0; r < actual.getRows(); r++) {
-        for (int c = 0; c < actual.getCols(); c++) {
-            if (!complexEquals(actual.get(r, c), expected.get(r, c))) {
+    for (int r = 0; r < actual.getRows(); ++r)
+        for (int c = 0; c < actual.getCols(); ++c)
+            if (!complexEquals(actual.get(r, c), expected.get(r, c)))
                 return false;
-            }
-        }
-    }
 
     return true;
 }
 
-// Helper function to print a matrix.
 void printMatrix(const string& name, const Matrix& matrix) {
-    cout << "\n" << name << ":\n";
-    cout << matrix.getStringRepresentation() << '\n';
+    cout << "\n" << name << ":\n"
+         << matrix.getStringRepresentation() << '\n';
 }
 
-// Helper function to test a determinant against an expected Complex value.
-void testDeterminant(
-    const string& testName,
-    const Matrix& matrix,
-    const Complex& expected
-) {
+void testDeterminant(const string& name, const Matrix& matrix,
+                     const Complex& expected) {
     Complex actual = matrix.getDeterminant();
 
-    cout << "\n" << testName << '\n';
-    cout << "Expected: " << expected.getStringRepresentation() << '\n';
-    cout << "Actual:   " << actual.getStringRepresentation() << '\n';
+    cout << "\n" << name << "\nExpected: "
+         << expected.getStringRepresentation()
+         << "\nActual:   " << actual.getStringRepresentation() << '\n';
 
-    checkTest(testName, complexEquals(actual, expected));
+    checkTest(name, complexEquals(actual, expected));
 }
 
-int main() {
+// Group 1: real addition and subtraction.
+void testRealAdditionAndSubtraction() {
+    Matrix A(2, 2), B(2, 2);
+    A.set(0, 0, Complex(1, 0)); A.set(0, 1, Complex(2, 0));
+    A.set(1, 0, Complex(3, 0)); A.set(1, 1, Complex(4, 0));
+    B.set(0, 0, Complex(5, 0)); B.set(0, 1, Complex(6, 0));
+    B.set(1, 0, Complex(7, 0)); B.set(1, 1, Complex(8, 0));
 
-    cout << "========================================\n";
-    cout << " ADDITION, SUBTRACTION & DETERMINANT TESTS\n";
-    cout << "========================================\n";
-
-    // -------------------------------------------------
-    // TEST GROUP 1: Addition and subtraction (2x2)
-    //
-    // A = | 1  2 |       B = | 5  6 |
-    //     | 3  4 |           | 7  8 |
-    // -------------------------------------------------
-
-    Matrix A(2, 2);
-    A.set(0, 0, Complex(1, 0));
-    A.set(0, 1, Complex(2, 0));
-    A.set(1, 0, Complex(3, 0));
-    A.set(1, 1, Complex(4, 0));
-
-    Matrix B(2, 2);
-    B.set(0, 0, Complex(5, 0));
-    B.set(0, 1, Complex(6, 0));
-    B.set(1, 0, Complex(7, 0));
-    B.set(1, 1, Complex(8, 0));
-
-    Matrix expectedAdd(2, 2);
+    Matrix expectedAdd(2, 2), expectedSub(2, 2);
     expectedAdd.set(0, 0, Complex(6, 0));
     expectedAdd.set(0, 1, Complex(8, 0));
     expectedAdd.set(1, 0, Complex(10, 0));
     expectedAdd.set(1, 1, Complex(12, 0));
 
-    Matrix expectedSubtract(2, 2);
-    expectedSubtract.set(0, 0, Complex(-4, 0));
-    expectedSubtract.set(0, 1, Complex(-4, 0));
-    expectedSubtract.set(1, 0, Complex(-4, 0));
-    expectedSubtract.set(1, 1, Complex(-4, 0));
-
-    printMatrix("Matrix A", A);
-    printMatrix("Matrix B", B);
+    expectedSub.set(0, 0, Complex(-4, 0));
+    expectedSub.set(0, 1, Complex(-4, 0));
+    expectedSub.set(1, 0, Complex(-4, 0));
+    expectedSub.set(1, 1, Complex(-4, 0));
 
     Matrix addResult = A + B;
-    Matrix subtractResult = A - B;
-
+    Matrix subResult = A - B;
     printMatrix("A + B", addResult);
+    printMatrix("A - B", subResult);
     checkTest("2x2 real matrix addition", matricesEqual(addResult, expectedAdd));
+    checkTest("2x2 real matrix subtraction", matricesEqual(subResult, expectedSub));
+}
 
-    printMatrix("A - B", subtractResult);
-    checkTest("2x2 real matrix subtraction",
-              matricesEqual(subtractResult, expectedSubtract));
+// Group 2: complex addition and subtraction.
+void testComplexAdditionAndSubtraction() {
+    Matrix X(2, 2), Y(2, 2);
+    X.set(0, 0, Complex(1, 1)); X.set(0, 1, Complex(2, 0));
+    X.set(1, 0, Complex(3, 0)); X.set(1, 1, Complex(1, -1));
+    Y.set(0, 0, Complex(2, -1)); Y.set(0, 1, Complex(1, 1));
+    Y.set(1, 0, Complex(1, 0)); Y.set(1, 1, Complex(2, 0));
 
+    Matrix expectedAdd(2, 2), expectedSub(2, 2);
+    expectedAdd.set(0, 0, Complex(3, 0));
+    expectedAdd.set(0, 1, Complex(3, 1));
+    expectedAdd.set(1, 0, Complex(4, 0));
+    expectedAdd.set(1, 1, Complex(3, -1));
 
-    // -------------------------------------------------
-    // TEST GROUP 2: Complex-number addition/subtraction
-    //
-    // X = | 1+i   2  |    Y = | 2-i   1+i |
-    //     | 3     1-i |        | 1     2  |
-    // -------------------------------------------------
+    expectedSub.set(0, 0, Complex(-1, 2));
+    expectedSub.set(0, 1, Complex(1, -1));
+    expectedSub.set(1, 0, Complex(2, 0));
+    expectedSub.set(1, 1, Complex(-1, -1));
 
-    Matrix X(2, 2);
-    X.set(0, 0, Complex(1, 1));
-    X.set(0, 1, Complex(2, 0));
-    X.set(1, 0, Complex(3, 0));
-    X.set(1, 1, Complex(1, -1));
+    Matrix addResult = X + Y;
+    Matrix subResult = X - Y;
+    printMatrix("Complex X + Y", addResult);
+    printMatrix("Complex X - Y", subResult);
+    checkTest("Complex matrix addition", matricesEqual(addResult, expectedAdd));
+    checkTest("Complex matrix subtraction", matricesEqual(subResult, expectedSub));
+}
 
-    Matrix Y(2, 2);
-    Y.set(0, 0, Complex(2, -1));
-    Y.set(0, 1, Complex(1, 1));
-    Y.set(1, 0, Complex(1, 0));
-    Y.set(1, 1, Complex(2, 0));
+// Group 3: determinant tests, split into functions to reduce peak stack usage.
+void testBasicDeterminants() {
+    Matrix A(2, 2);
+    A.set(0, 0, Complex(1, 0)); A.set(0, 1, Complex(2, 0));
+    A.set(1, 0, Complex(3, 0)); A.set(1, 1, Complex(4, 0));
+    testDeterminant("det(A) expected -2", A, Complex(-2, 0));
 
-    Matrix expectedComplexAdd(2, 2);
-    expectedComplexAdd.set(0, 0, Complex(3, 0));
-    expectedComplexAdd.set(0, 1, Complex(3, 1));
-    expectedComplexAdd.set(1, 0, Complex(4, 0));
-    expectedComplexAdd.set(1, 1, Complex(3, -1));
+    Matrix B(2, 2);
+    B.set(0, 0, Complex(5, 0)); B.set(0, 1, Complex(6, 0));
+    B.set(1, 0, Complex(7, 0)); B.set(1, 1, Complex(8, 0));
+    testDeterminant("det(B) expected -2", B, Complex(-2, 0));
+}
 
-    Matrix expectedComplexSubtract(2, 2);
-    expectedComplexSubtract.set(0, 0, Complex(-1, 2));
-    expectedComplexSubtract.set(0, 1, Complex(1, -1));
-    expectedComplexSubtract.set(1, 0, Complex(2, 0));
-    expectedComplexSubtract.set(1, 1, Complex(-1, -1));
-
-    Matrix complexAddResult = X + Y;
-    Matrix complexSubtractResult = X - Y;
-
-    printMatrix("X + Y", complexAddResult);
-    checkTest("Complex matrix addition",
-              matricesEqual(complexAddResult, expectedComplexAdd));
-
-    printMatrix("X - Y", complexSubtractResult);
-    checkTest("Complex matrix subtraction",
-              matricesEqual(complexSubtractResult, expectedComplexSubtract));
-
-
-    // -------------------------------------------------
-    // TEST GROUP 3: Determinants
-    // -------------------------------------------------
-
-    // det(A) = (1*4) - (2*3) = -2
-    testDeterminant("2x2 determinant of A", A, Complex(-2, 0));
-
-    // det(B) = (5*8) - (6*7) = -2
-    testDeterminant("2x2 determinant of B", B, Complex(-2, 0));
-
-    // Singular matrix: second row is twice the first row.
-    // Its determinant must be zero.
+void testSingularDeterminant() {
     Matrix C(2, 2);
-    C.set(0, 0, Complex(1, 0));
-    C.set(0, 1, Complex(2, 0));
-    C.set(1, 0, Complex(2, 0));
-    C.set(1, 1, Complex(4, 0));
+    C.set(0, 0, Complex(1, 0)); C.set(0, 1, Complex(2, 0));
+    C.set(1, 0, Complex(2, 0)); C.set(1, 1, Complex(4, 0));
+    testDeterminant("Singular 2x2 determinant expected 0", C, Complex(0, 0));
+}
 
-    testDeterminant("Singular 2x2 matrix determinant",
-                    C, Complex(0, 0));
-
-    // This matrix requires a row swap in the first column.
-    // det(D) = -2.
+void testRowSwapDeterminant() {
     Matrix D(2, 2);
-    D.set(0, 0, Complex(0, 0));
-    D.set(0, 1, Complex(1, 0));
-    D.set(1, 0, Complex(2, 0));
-    D.set(1, 1, Complex(3, 0));
-
-    testDeterminant("2x2 determinant requiring row swap",
+    D.set(0, 0, Complex(0, 0)); D.set(0, 1, Complex(1, 0));
+    D.set(1, 0, Complex(2, 0)); D.set(1, 1, Complex(3, 0));
+    testDeterminant("Determinant requiring row swap expected -2",
                     D, Complex(-2, 0));
+}
 
-    // 3x3 matrix:
-    // | 1  2  3 |
-    // | 0  1  4 |
-    // | 5  6  0 |
-    //
-    // Its determinant is 1.
+void testThreeByThreeDeterminant() {
     Matrix E(3, 3);
-    E.set(0, 0, Complex(1, 0));
-    E.set(0, 1, Complex(2, 0));
-    E.set(0, 2, Complex(3, 0));
-    E.set(1, 0, Complex(0, 0));
-    E.set(1, 1, Complex(1, 0));
-    E.set(1, 2, Complex(4, 0));
-    E.set(2, 0, Complex(5, 0));
-    E.set(2, 1, Complex(6, 0));
+    E.set(0, 0, Complex(1, 0)); E.set(0, 1, Complex(2, 0));
+    E.set(0, 2, Complex(3, 0)); E.set(1, 0, Complex(0, 0));
+    E.set(1, 1, Complex(1, 0)); E.set(1, 2, Complex(4, 0));
+    E.set(2, 0, Complex(5, 0)); E.set(2, 1, Complex(6, 0));
     E.set(2, 2, Complex(0, 0));
+    testDeterminant("3x3 determinant expected 1", E, Complex(1, 0));
+}
 
-    testDeterminant("3x3 determinant", E, Complex(1, 0));
-
-    // Complex 2x2 matrix:
-    // | 1+i   2   |
-    // | 3     2-i |
-    //
-    // det = (1+i)(2-i) - (2*3) = -3+i.
+void testComplexDeterminant() {
+    // det([[1+i, 2], [3, 2-i]]) = (1+i)(2-i)-6 = -3+i.
     Matrix G(2, 2);
-    G.set(0, 0, Complex(1, 1));
-    G.set(0, 1, Complex(2, 0));
-    G.set(1, 0, Complex(3, 0));
-    G.set(1, 1, Complex(2, -1));
-
-    testDeterminant("Complex 2x2 determinant",
+    G.set(0, 0, Complex(1, 1)); G.set(0, 1, Complex(2, 0));
+    G.set(1, 0, Complex(3, 0)); G.set(1, 1, Complex(2, -1));
+    testDeterminant("Complex 2x2 determinant expected -3+i",
                     G, Complex(-3, 1));
+}
 
+// Regression: proportional large rows must give determinant zero, not ~47.85.
+void testLargeSingularMatrix() {
+    Matrix M(2, 2);
+    M.set(0, 0, Complex(7000, 0));
+    M.set(0, 1, Complex(11000, 0));
+    M.set(1, 0, Complex(49000, 0));
+    M.set(1, 1, Complex(77000, 0));
+    testDeterminant("Large singular matrix expected 0", M, Complex(0, 0));
+}
 
-    // -------------------------------------------------
-    // TEST GROUP 4: Invalid dimensions
-    // -------------------------------------------------
+// Regression: 5e-6 is a valid pivot here; determinant must be 10.
+void testSmallValidPivot() {
+    Matrix M(2, 2);
+    M.set(0, 0, Complex(2000000, 0));
+    M.set(0, 1, Complex(0, 0));
+    M.set(1, 0, Complex(0, 0));
+    M.set(1, 1, Complex(0.000005f, 0));
+    testDeterminant("Small valid pivot expected 10", M, Complex(10, 0));
+}
 
-    Matrix invalidAddA(2, 2);
-    Matrix invalidAddB(2, 1);
+void testInvalidDimensions() {
+    Matrix A(2, 2), B(2, 1);
 
-    Matrix invalidAddResult = invalidAddA + invalidAddB;
-    checkTest("Addition with different dimensions returns invalid Matrix",
-              !invalidAddResult.isValid());
+    Matrix addResult = A + B;
+    checkTest("Invalid addition returns invalid Matrix", !addResult.isValid());
 
-    Matrix invalidSubtractResult = invalidAddA - invalidAddB;
-    checkTest("Subtraction with different dimensions returns invalid Matrix",
-              !invalidSubtractResult.isValid());
+    Matrix subResult = A - B;
+    checkTest("Invalid subtraction returns invalid Matrix", !subResult.isValid());
 
-    // Determinant of a non-square matrix should return invalid Complex.
-    Complex invalidDeterminant = invalidAddB.getDeterminant();
+    Complex det = B.getDeterminant();
+    checkTest("Non-square determinant returns invalid Complex",
+              det.magnitude() < 0);
+}
 
-    checkTest("Determinant of non-square matrix returns invalid Complex",
-              invalidDeterminant.magnitude() < 0);
+int main() {
+    cout << "========================================\n";
+    cout << " ADDITION, SUBTRACTION & DETERMINANT TESTS\n";
+    cout << "========================================\n";
 
+    // Each group returns before the next starts, reducing peak stack use.
+    testRealAdditionAndSubtraction();
+    testComplexAdditionAndSubtraction();
 
-    // -------------------------------------------------
-    // FINAL SUMMARY
-    // -------------------------------------------------
+    testBasicDeterminants();
+    testSingularDeterminant();
+    testRowSwapDeterminant();
+    testThreeByThreeDeterminant();
+    testComplexDeterminant();
+
+    // New regression tests from the review feedback.
+    testLargeSingularMatrix();
+    testSmallValidPivot();
+
+    testInvalidDimensions();
 
     cout << "\n========================================\n";
-    cout << "             TEST SUMMARY\n";
-    cout << "========================================\n";
-
+    cout << "TEST SUMMARY\n";
     cout << "Passed: " << passedTests << " / " << totalTests << '\n';
-    cout << "Failed: " << totalTests - passedTests << " / "
-         << totalTests << '\n';
+    cout << "Failed: " << totalTests - passedTests << " / " << totalTests << '\n';
 
-    if (passedTests == totalTests) {
-        cout << "\nALL TESTS PASSED!\n";
-    } else {
-        cout << "\nSOME TESTS FAILED. Check the results above.\n";
-    }
+    if (passedTests == totalTests)
+        cout << "ALL TESTS PASSED!\n";
+    else
+        cout << "SOME TESTS FAILED. Check the results above.\n";
 
     cout << "========================================\n";
-
     return (passedTests == totalTests) ? 0 : 1;
 }
