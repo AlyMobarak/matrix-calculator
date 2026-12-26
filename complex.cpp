@@ -83,7 +83,8 @@ Complex::Complex(const string &input) {
 }
 
 string Complex::getStringRepresentation() const {
-    if (mag < 0) return "ERROR";
+    if (mag < 0 || !isfinite(real) || !isfinite(img)) return "ERROR";
+
 
     float r = (fabs(real) < 1e-5f) ? 0.0f : real;
     float im = (fabs(img) < 1e-5f) ? 0.0f : img;
