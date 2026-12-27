@@ -275,7 +275,7 @@ Matrix Matrix::getInverse() const {
 }
 
 /*
-!================MOEMEN'S PART================!
+!================MOMEN'S PART================!
     Addition, Subtraction & Determinant
 */
 Matrix Matrix::operator+(const Matrix &other) const {
